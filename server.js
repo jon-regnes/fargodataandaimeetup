@@ -11,7 +11,7 @@ try {
 
 const PUB_ID = process.env.BEEHIIV_PUBLICATION_ID || "pub_5446fdae-9f5e-42bd-b8e7-b1ba3503d8ea";
 const API_KEY = process.env.BEEHIIV_API_KEY;
-const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".ico": "image/x-icon", ".json": "application/json", ".txt": "text/plain; charset=utf-8", ".xml": "application/xml; charset=utf-8" };
+const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".ico": "image/x-icon", ".json": "application/json", ".txt": "text/plain; charset=utf-8", ".xml": "application/xml; charset=utf-8", ".mp4": "video/mp4", ".webm": "video/webm", ".pdf": "application/pdf", ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation" };
 const root = __dirname;
 const hits = new Map(); // ip -> [timestamps]
 
@@ -68,9 +68,21 @@ http.createServer((req, res) => {
   const file = path.join(root, path.normalize(p));
   const rel = path.relative(root, file);
   if (rel.startsWith("..") || /^(server\.js|package(-lock)?\.json|\.env.*|\.gitignore|\.claude|\.git|node_modules)/.test(rel)) { res.writeHead(404); return res.end("Not found"); }
-  fs.readFile(file, (err, data) => {
+  fs.stat(file, (err, st) => {
     if (err) { res.writeHead(404); return res.end("Not found"); }
-    res.writeHead(200, { "Content-Type": types[path.extname(file)] || "application/octet-stream" });
-    res.end(req.method === "HEAD" ? undefined : data);
+    if (st.isDirectory()) { res.writeHead(301, { Location: p + "/" }); return res.end(); }
+    const headers = { "Content-Type": types[path.extname(file)] || "application/octet-stream", "Accept-Ranges": "bytes" };
+    // Range requests let browsers (Safari especially) stream and seek video.
+    const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || "");
+    let start = 0, end = st.size - 1, code = 200;
+    if (m && (m[1] || m[2])) {
+      if (m[1]) { start = +m[1]; if (m[2]) end = Math.min(+m[2], end); } else start = Math.max(0, st.size - +m[2]);
+      if (start > end) { res.writeHead(416, { "Content-Range": `bytes */${st.size}` }); return res.end(); }
+      code = 206; headers["Content-Range"] = `bytes ${start}-${end}/${st.size}`;
+    }
+    headers["Content-Length"] = end - start + 1;
+    res.writeHead(code, headers);
+    if (req.method === "HEAD") return res.end();
+    fs.createReadStream(file, { start, end }).on("error", () => res.destroy()).pipe(res);
   });
 }).listen(process.env.PORT || 8123, () => console.log("listening on", process.env.PORT || 8123));

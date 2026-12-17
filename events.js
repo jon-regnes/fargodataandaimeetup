@@ -34,6 +34,32 @@ window.MEETUP = {
       url: "",
     },
   ],
+
+  // Slides, videos and links from past meetups, shown on /resources/. Newest first.
+  // Put the files in resources/files/. `kind` is "video" (plays on the page) or "slides".
+  pastMeetups: [
+    {
+      title: "AI Is More Than a Chatbot",
+      presenter: "Ritika Gerdes",
+      date: "2026-11-04",
+      summary:
+        "How agri-diag, an offline AI diagnostic system for agricultural machinery, earns its answers: hybrid retrieval (BM25, pgvector and a knowledge graph), automated evaluation, and a human who approves every repair plan.",
+      resources: [
+        {
+          kind: "video",
+          label: "agri-diag demo",
+          file: "files/agri-diag-demo-ritika-gerdes.mp4",
+          size: "9.3 MB",
+        },
+        {
+          kind: "slides",
+          label: "Slide deck (PowerPoint)",
+          file: "files/ai-is-more-than-a-chatbot-ritika-gerdes.pptx",
+          size: "9.4 MB",
+        },
+      ],
+    },
+  ],
 };
 
 (function (M) {

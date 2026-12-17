@@ -11,6 +11,7 @@ Website: https://fargodataandai.com/
 
 ## Key pages
 - [Home, upcoming events, and how to join](https://fargodataandai.com/): the upcoming meetup list, the Slack invite, and the email signup, all on one page.
+- [Resources from past meetups](https://fargodataandai.com/resources/): slides and demo videos from past talks, to watch or download. Includes "AI Is More Than a Chatbot" by Ritika Gerdes (November 4, 2026).
 
 ## Notes
 - Upcoming events change often. The home page is the source of truth for dates, times, and locations.
